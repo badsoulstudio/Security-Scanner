@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Scanner - Cybersecurity Toolkit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              50: '#e6fff9',
+              100: '#b3ffed',
+              200: '#80ffe1',
+              300: '#4dffd5',
+              400: '#1affc9',
+              500: '#00e6b0',
+              600: '#00b38a',
+              700: '#008066',
+              800: '#004d3d',
+              900: '#001a14'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    code, .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .gradient-border {
+      background: linear-gradient(135deg, #00e6b0 0%, #00b38a 50%, #008066 100%);
+    }
+    
+    .glass {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(12px);
+    }
+    
+    .animate-pulse-slow {
+      animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    .scan-line {
+      background: linear-gradient(90deg, transparent, rgba(0, 230, 176, 0.3), transparent);
+      animation: scan 2s linear infinite;
+    }
+    
+    @keyframes scan {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #1f2937;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+  <!-- Header -->
+  <header class="border-b border-gray-800 sticky top-0 z-50 glass">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg gradient-border flex items-center justify-center">
+            <svg class="w-6 h-6 text-gray-900" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-white">Security Scanner</h1>
+            <p class="text-xs text-gray-500">Cybersecurity Toolkit</p>
+          </div>
+        </div>
+        <a href="https://github.com/badsoulstudio/Security-Scanner" target="_blank" class="text-gray-400 hover:text-cyber-400 transition-colors">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 py-8">
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-8 border-b border-gray-800 pb-4">
+      <button onclick="switchTab('port')" id="tab-port" class="tab-btn active px-6 py-3 rounded-lg font-medium transition-all flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+        </svg>
+        Port Scanner
+      </button>
+      <button onclick="switchTab('url')" id="tab-url" class="tab-btn px-6 py-3 rounded-lg font-medium transition-all flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        URL Checker
+      </button>
+      <button onclick="switchTab('password')" id="tab-password" class="tab-btn px-6 py-3 rounded-lg font-medium transition-all flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        </svg>
+        Password Checker
+      </button>
+    </div>
+
+    <!-- Port Scanner Panel -->
+    <div id="panel-port" class="panel">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Input Section -->
+        <div class="space-y-6">
+          <div class="bg-gray-900 rounded-xl p-6 border border-gray-800">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyber-400"></span>
+              Port Scanning
+            </h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-gray-400 mb-2">Target Host</label>
+                <input type="text" id="port-host" placeholder="example.com or 192.168.1.1" 
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 focus:border-cyber-500 focus:ring-1 focus:ring-cyber-500 outline-none transition-all mono">
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm text-gray-400 mb-2">Start Port</label>
+                  <input type="number" id="port-start" value="1" min="1" max="65535"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 focus:border-cyber-500 outline-none mono">
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-2">End Port</label>
+                  <input type="number" id="port-end" value="1000" min="1" max="65535"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 focus:border-cyber-500 outline-none mono">
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="port-quick" class="w-4 h-4 rounded border-gray-600 text-cyber-500 focus:ring-cyber-500 bg-gray-800">
+                  <span class="text-sm text-gray-300">Quick Scan (Common Ports Only)</span>
+                </label>
+              </div>
+              <button onclick="runPortScan()" id="btn-port-scan" 
+                class="w-full bg-cyber-600 hover:bg-cyber-500 text-gray-900 font-semibold py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Start Scan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="bg-gray-900 rounded-xl p-6 border border-gray-800 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyber-400"></span>
+              Results
+            </h2>
+            <button onclick="exportResults('port')" class="text-sm text-gray-400 hover:text-cyber-400 transition-colors flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              JSON
+            </button>
+          </div>
+          <div id="port-results" class="space-y-3 overflow-y-auto max-h-[500px]">
+            <div class="text-gray-500 text-center py-12">
+              <svg class="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+              </svg>
+              <p>Scan results will appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- URL Checker Panel -->
+    <div id="panel-url" class="panel hidden">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Input Section -->
+        <div class="space-y-6">
+          <div class="bg-gray-900 rounded-xl p-6 border border-gray-800">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              URL Security Check
+            </h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-gray-400 mb-2">URL</label>
+                <input type="text" id="url-input" placeholder="https://example.com" 
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none transition-all mono">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center gap-2 cursor-pointer bg-gray-800 px-4 py-3 rounded-lg border border-gray-700">
+                  <input type="checkbox" id="url-headers" checked class="w-4 h-4 rounded border-gray-600 text-cyan-500 focus:ring-cyan-500 bg-gray-800">
+                  <span class="text-sm text-gray-300">Headers</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer bg-gray-800 px-4 py-3 rounded-lg border border-gray-700">
+                  <input type="checkbox" id="url-ssl" checked class="w-4 h-4 rounded border-gray-600 text-cyan-500 focus:ring-cyan-500 bg-gray-800">
+                  <span class="text-sm text-gray-300">SSL/TLS</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer bg-gray-800 px-4 py-3 rounded-lg border border-gray-700">
+                  <input type="checkbox" id="url-redirects" checked class="w-4 h-4 rounded border-gray-600 text-cyan-500 focus:ring-cyan-500 bg-gray-800">
+                  <span class="text-sm text-gray-300">Redirects</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer bg-gray-800 px-4 py-3 rounded-lg border border-gray-700">
+                  <input type="checkbox" id="url-paths" class="w-4 h-4 rounded border-gray-600 text-cyan-500 focus:ring-cyan-500 bg-gray-800">
+                  <span class="text-sm text-gray-300">Sensitive Paths</span>
+                </label>
+              </div>
+              <button onclick="runUrlCheck()" id="btn-url-check" 
+                class="w-full bg-cyan-600 hover:bg-cyan-500 text-gray-900 font-semibold py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                Check URL
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="bg-gray-900 rounded-xl p-6 border border-gray-800 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              Security Report
+            </h2>
+            <button onclick="exportResults('url')" class="text-sm text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              JSON
+            </button>
+          </div>
+          <div id="url-results" class="space-y-4 overflow-y-auto max-h-[500px]">
+            <div class="text-gray-500 text-center py-12">
+              <svg class="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <p>Security report will appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Checker Panel -->
+    <div id="panel-password" class="panel hidden">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Input Section -->
+        <div class="space-y-6">
+          <div class="bg-gray-900 rounded-xl p-6 border border-gray-800">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              Password Security Analysis
+            </h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-gray-400 mb-2">Password</label>
+                <div class="relative">
+                  <input type="password" id="password-input" placeholder="Enter your password..." 
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 pr-12 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all mono">
+                  <button onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300">
+                    <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <button onclick="runPasswordCheck()" id="btn-password-check" 
+                class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                Analyze
+              </button>
+              <div class="border-t border-gray-700 pt-4">
+                <button onclick="generatePassword()" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                  </svg>
+                  Generate Strong Password
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="bg-gray-900 rounded-xl p-6 border border-gray-800 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              Analysis Result
+            </h2>
+            <button onclick="exportResults('password')" class="text-sm text-gray-400 hover:text-purple-400 transition-colors flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              JSON
+            </button>
+          </div>
+          <div id="password-results" class="space-y-4 overflow-y-auto max-h-[500px]">
+            <div class="text-gray-500 text-center py-12">
+              <svg class="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+              </svg>
+              <p>Password analysis will appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 mt-12">
+    <div class="container mx-auto px-4 py-6">
+      <div class="flex items-center justify-between text-sm text-gray-500">
+        <p>Security Scanner v1.0.0</p>
+        <p>Cybersecurity Toolkit</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let currentResults = {
+      port: null,
+      url: null,
+      password: null
+    };
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-gray-800', 'text-white');
+        btn.classList.add('text-gray-400', 'hover:text-gray-200');
+      });
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+
+      const activeTab = document.getElementById(`tab-${tab}`);
+      activeTab.classList.add('active', 'bg-gray-800', 'text-white');
+      activeTab.classList.remove('text-gray-400');
+      
+      document.getElementById(`panel-${tab}`).classList.remove('hidden');
+    }
+
+    // Initialize first tab
+    switchTab('port');
+
+    // Loading state
+    function setLoading(buttonId, loading) {
+      const btn = document.getElementById(buttonId);
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = `
+          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Processing...
+        `;
+      } else {
+        btn.disabled = false;
+      }
+    }
+
+    // Port Scanner
+    async function runPortScan() {
+      const host = document.getElementById('port-host').value.trim();
+      if (!host) {
+        alert('Please enter a host');
+        return;
+      }
+
+      const quick = document.getElementById('port-quick').checked;
+      const startPort = parseInt(document.getElementById('port-start').value);
+      const endPort = parseInt(document.getElementById('port-end').value);
+
+      setLoading('btn-port-scan', true);
+      document.getElementById('port-results').innerHTML = `
+        <div class="text-center py-12">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full border-4 border-gray-700 border-t-cyber-500 animate-spin"></div>
+          <p class="text-gray-400">Scanning ports...</p>
+          <p class="text-gray-500 text-sm mt-2">This may take a moment</p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch('/api/port-scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            host,
+            quick,
+            startPort: quick ? undefined : startPort,
+            endPort: quick ? undefined : endPort
+          })
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Scan failed');
+        }
+
+        currentResults.port = data;
+        displayPortResults(data);
+      } catch (error) {
+        document.getElementById('port-results').innerHTML = `
+          <div class="text-center py-12 text-red-400">
+            <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>Error: ${error.message}</p>
+          </div>
+        `;
+      } finally {
+        setLoading('btn-port-scan', false);
+        document.getElementById('btn-port-scan').innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          Start Scan
+        `;
+      }
+    }
+
+    function displayPortResults(data) {
+      let html = `
+        <div class="bg-gray-800 rounded-lg p-4 mb-4">
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div>
+              <div class="text-2xl font-bold text-green-400">${data.openPorts.length}</div>
+              <div class="text-xs text-gray-400">Open Ports</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-400">${data.closedPorts.length}</div>
+              <div class="text-xs text-gray-400">Closed</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-yellow-400">${data.filteredPorts.length}</div>
+              <div class="text-xs text-gray-400">Filtered</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-700 text-xs text-gray-500 text-center">
+            Duration: ${data.duration}ms | Total: ${data.totalPorts} ports
+          </div>
+        </div>
+      `;
+
+      if (data.openPorts.length > 0) {
+        html += `<div class="space-y-2">`;
+        data.openPorts.forEach(port => {
+          html += `
+            <div class="bg-gray-800/50 rounded-lg p-3 border-l-4 border-green-500 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="mono font-bold text-green-400">${port.port}</span>
+                <span class="text-gray-300">${port.service}</span>
+              </div>
+              <span class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded">OPEN</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `
+          <div class="text-center py-8 text-gray-500">
+            <p>No open ports found</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('port-results').innerHTML = html;
+    }
+
+    // URL Checker
+    async function runUrlCheck() {
+      const url = document.getElementById('url-input').value.trim();
+      if (!url) {
+        alert('Please enter a URL');
+        return;
+      }
+
+      const checkHeaders = document.getElementById('url-headers').checked;
+      const checkSsl = document.getElementById('url-ssl').checked;
+      const checkRedirects = document.getElementById('url-redirects').checked;
+      const checkPaths = document.getElementById('url-paths').checked;
+
+      setLoading('btn-url-check', true);
+      document.getElementById('url-results').innerHTML = `
+        <div class="text-center py-12">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full border-4 border-gray-700 border-t-cyan-500 animate-spin"></div>
+          <p class="text-gray-400">Performing security check...</p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch('/api/url-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            checkHeaders,
+            checkSsl,
+            checkRedirects,
+            checkPaths
+          })
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Check failed');
+        }
+
+        currentResults.url = data;
+        displayUrlResults(data);
+      } catch (error) {
+        document.getElementById('url-results').innerHTML = `
+          <div class="text-center py-12 text-red-400">
+            <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>Error: ${error.message}</p>
+          </div>
+        `;
+      } finally {
+        setLoading('btn-url-check', false);
+        document.getElementById('btn-url-check').innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          Check URL
+        `;
+      }
+    }
+
+    function displayUrlResults(data) {
+      const scoreColor = data.overallScore >= 70 ? 'green' : data.overallScore >= 40 ? 'yellow' : 'red';
+      
+      let html = `
+        <div class="bg-gray-800 rounded-lg p-4 mb-4 text-center">
+          <div class="text-4xl font-bold text-${scoreColor}-400 mb-1">${data.overallScore}</div>
+          <div class="text-sm text-gray-400">Security Score</div>
+          <div class="w-full bg-gray-700 rounded-full h-2 mt-3">
+            <div class="bg-${scoreColor}-500 h-2 rounded-full transition-all" style="width: ${data.overallScore}%"></div>
+          </div>
+        </div>
+      `;
+
+      // Headers
+      if (data.headers) {
+        html += `
+          <div class="bg-gray-800/50 rounded-lg p-4 mb-3">
+            <h3 class="font-semibold mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              Security Headers (${data.headers.score}%)
+            </h3>
+            <div class="space-y-2">
+        `;
+        
+        data.headers.present.forEach(h => {
+          html += `
+            <div class="flex items-center gap-2 text-sm">
+              <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+              <span class="text-gray-300">${h.header}</span>
+            </div>
+          `;
+        });
+
+        data.headers.missing.forEach(h => {
+          const severityColor = h.severity === 'high' ? 'red' : h.severity === 'medium' ? 'yellow' : 'gray';
+          html += `
+            <div class="flex items-center gap-2 text-sm">
+              <svg class="w-4 h-4 text-${severityColor}-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+              </svg>
+              <span class="text-gray-400">${h.header}</span>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      }
+
+      // SSL
+      if (data.ssl) {
+        const sslOk = data.ssl.valid;
+        html += `
+          <div class="bg-gray-800/50 rounded-lg p-4 mb-3">
+            <h3 class="font-semibold mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${sslOk ? 'bg-green-400' : 'bg-red-400'}"></span>
+              SSL/TLS Certificate
+            </h3>
+            <div class="flex items-center gap-2 text-sm ${sslOk ? 'text-green-400' : 'text-red-400'}">
+              ${sslOk ? '✓ Valid' : '✗ ' + data.ssl.error}
+            </div>
+            ${data.ssl.certificate ? `
+              <div class="mt-2 text-xs text-gray-400 space-y-1">
+                <p>Subject: ${data.ssl.certificate.subject}</p>
+                <p>Issuer: ${data.ssl.certificate.issuer}</p>
+                <p>Expires: ${data.ssl.certificate.validTo?.split('T')[0]} (${data.ssl.certificate.daysUntilExpiry} days)</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // Issues
+      if (data.issues && data.issues.length > 0) {
+        html += `
+          <div class="bg-red-900/20 border border-red-800 rounded-lg p-4">
+            <h3 class="font-semibold mb-3 text-red-400">Detected Issues</h3>
+            <div class="space-y-2">
+        `;
+        data.issues.forEach(issue => {
+          html += `<p class="text-sm text-gray-300">• ${issue.message}</p>`;
+        });
+        html += `</div></div>`;
+      }
+
+      document.getElementById('url-results').innerHTML = html;
+    }
+
+    // Password Checker
+    async function runPasswordCheck() {
+      const password = document.getElementById('password-input').value;
+      if (!password) {
+        alert('Please enter a password');
+        return;
+      }
+
+      setLoading('btn-password-check', true);
+
+      try {
+        const response = await fetch('/api/password-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Analysis failed');
+        }
+
+        currentResults.password = data;
+        displayPasswordResults(data);
+      } catch (error) {
+        document.getElementById('password-results').innerHTML = `
+          <div class="text-center py-12 text-red-400">
+            <p>Error: ${error.message}</p>
+          </div>
+        `;
+      } finally {
+        setLoading('btn-password-check', false);
+        document.getElementById('btn-password-check').innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          Analyze
+        `;
+      }
+    }
+
+    function displayPasswordResults(data) {
+      const strengthColors = {
+        0: { bg: 'bg-red-500', text: 'text-red-400', label: 'Very Weak' },
+        1: { bg: 'bg-orange-500', text: 'text-orange-400', label: 'Weak' },
+        2: { bg: 'bg-yellow-500', text: 'text-yellow-400', label: 'Fair' },
+        3: { bg: 'bg-green-500', text: 'text-green-400', label: 'Strong' },
+        4: { bg: 'bg-emerald-500', text: 'text-emerald-400', label: 'Very Strong' }
+      };
+
+      const strength = strengthColors[data.score] || strengthColors[0];
+
+      let html = `
+        <div class="bg-gray-800 rounded-lg p-4 mb-4 text-center">
+          <div class="text-2xl font-bold ${strength.text} mb-2">${strength.label}</div>
+          <div class="flex gap-1 justify-center">
+            ${[0,1,2,3,4].map(i => `
+              <div class="h-2 w-12 rounded ${i <= data.score ? strength.bg : 'bg-gray-700'}"></div>
+            `).join('')}
+          </div>
+          <div class="mt-3 text-sm text-gray-400">Score: ${data.score}/4</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-gray-800/50 rounded-lg p-3 text-center">
+            <div class="text-lg font-bold text-purple-400">${data.length}</div>
+            <div class="text-xs text-gray-400">Characters</div>
+          </div>
+          <div class="bg-gray-800/50 rounded-lg p-3 text-center">
+            <div class="text-lg font-bold text-purple-400">${data.composition?.uniqueChars || '-'}</div>
+            <div class="text-xs text-gray-400">Unique</div>
+          </div>
+          <div class="bg-gray-800/50 rounded-lg p-3 text-center">
+            <div class="text-lg font-bold text-purple-400">${data.entropy}</div>
+            <div class="text-xs text-gray-400">Entropy</div>
+          </div>
+        </div>
+        
+        ${data.meta ? `
+        <div class="text-xs text-gray-500 mb-4 text-center">
+          ${data.meta.commonPasswordsChecked?.toLocaleString() || '10,000'}+ password database checked
+          ${data.meta.hibpChecked ? ' | HIBP API active' : ''}
+        </div>
+        ` : ''}
+
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+          <h3 class="font-semibold mb-3">Character Composition</h3>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="flex items-center gap-2">
+              ${data.composition.uppercase ? '<span class="text-green-400">✓</span>' : '<span class="text-red-400">✗</span>'}
+              <span class="text-gray-300">Uppercase</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${data.composition.lowercase ? '<span class="text-green-400">✓</span>' : '<span class="text-red-400">✗</span>'}
+              <span class="text-gray-300">Lowercase</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${data.composition.numbers ? '<span class="text-green-400">✓</span>' : '<span class="text-red-400">✗</span>'}
+              <span class="text-gray-300">Numbers</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${data.composition.special ? '<span class="text-green-400">✓</span>' : '<span class="text-red-400">✗</span>'}
+              <span class="text-gray-300">Special characters</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+          <h3 class="font-semibold mb-2">Estimated Crack Time</h3>
+          <div class="text-lg font-mono text-purple-400">${data.crackTime.offline}</div>
+          <div class="text-xs text-gray-500 mt-1">Assuming 10 billion guesses/sec</div>
+        </div>
+      `;
+
+      // Issues
+      if (data.issues.isCommon) {
+        html += `
+          <div class="bg-red-900/30 border border-red-700 rounded-lg p-4 mb-4">
+            <div class="flex items-center gap-2 text-red-400 font-semibold">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              Critical Warning!
+            </div>
+            <p class="text-sm text-gray-300 mt-2">This password is in the ${data.issues.commonPasswordList || '10,000+'} common passwords list!</p>
+          </div>
+        `;
+      }
+
+      // HIBP Warning
+      if (data.issues.hibpFound) {
+        html += `
+          <div class="bg-red-900/30 border border-red-700 rounded-lg p-4 mb-4">
+            <div class="flex items-center gap-2 text-red-400 font-semibold">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              Data Breach Detected!
+            </div>
+            <p class="text-sm text-gray-300 mt-2">This password appeared in <span class="text-red-400 font-bold">${data.issues.hibpCount.toLocaleString()}</span> data breaches!</p>
+            <p class="text-xs text-gray-400 mt-1">Source: Have I Been Pwned API</p>
+          </div>
+        `;
+      } else if (!data.issues.hibpError) {
+        html += `
+          <div class="bg-green-900/20 border border-green-800 rounded-lg p-3 mb-4">
+            <div class="flex items-center gap-2 text-green-400 text-sm">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+              Have I Been Pwned: Not found in known breaches
+            </div>
+          </div>
+        `;
+      }
+
+      // Patterns
+      if (data.issues.patterns && data.issues.patterns.length > 0) {
+        html += `
+          <div class="bg-yellow-900/20 border border-yellow-800 rounded-lg p-4 mb-4">
+            <h3 class="font-semibold text-yellow-400 mb-2">Detected Patterns</h3>
+            <div class="space-y-1 text-sm">
+              ${data.issues.patterns.map(p => `<p class="text-gray-300">• ${p.message}</p>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Recommendations
+      if (data.recommendations && data.recommendations.length > 0) {
+        html += `
+          <div class="bg-gray-800/50 rounded-lg p-4">
+            <h3 class="font-semibold mb-3">Recommendations</h3>
+            <div class="space-y-2 text-sm">
+              ${data.recommendations.map(r => {
+                const icon = r.priority === 'critical' ? '🔴' : r.priority === 'high' ? '🟠' : r.priority === 'medium' ? '🟡' : '💚';
+                return `<p class="text-gray-300">${icon} ${r.message}</p>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('password-results').innerHTML = html;
+    }
+
+    // Generate password
+    async function generatePassword() {
+      try {
+        const response = await fetch('/api/password-check/generate?length=20');
+        const data = await response.json();
+        
+        document.getElementById('password-input').value = data.password;
+        document.getElementById('password-input').type = 'text';
+        
+        currentResults.password = data.analysis;
+        displayPasswordResults(data.analysis);
+        
+        // Show generated password
+        const html = `
+          <div class="bg-purple-900/20 border border-purple-700 rounded-lg p-4 mb-4">
+            <h3 class="font-semibold text-purple-400 mb-2">Generated Password</h3>
+            <div class="flex items-center gap-2">
+              <code class="flex-1 bg-gray-800 px-4 py-2 rounded mono text-lg">${data.password}</code>
+              <button onclick="copyToClipboard('${data.password}')" class="p-2 bg-gray-800 rounded hover:bg-gray-700 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        ` + document.getElementById('password-results').innerHTML;
+        
+        document.getElementById('password-results').innerHTML = html;
+      } catch (error) {
+        alert('Password generation failed: ' + error.message);
+      }
+    }
+
+    // Toggle password visibility
+    function togglePasswordVisibility() {
+      const input = document.getElementById('password-input');
+      const icon = document.getElementById('eye-icon');
+      
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+        `;
+      } else {
+        input.type = 'password';
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        `;
+      }
+    }
+
+    // Copy to clipboard
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Password copied to clipboard!');
+      });
+    }
+
+    // Export results
+    function exportResults(type) {
+      const data = currentResults[type];
+      if (!data) {
+        alert('Please run a scan/check first');
+        return;
+      }
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `security-scanner-${type}-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Enter key support
+    document.getElementById('port-host').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') runPortScan();
+    });
+    document.getElementById('url-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') runUrlCheck();
+    });
+    document.getElementById('password-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') runPasswordCheck();
+    });
+  </script>
+</body>
+</html>
