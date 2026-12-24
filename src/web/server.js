@@ -5,19 +5,31 @@ const { scanPorts, quickScan, COMMON_PORTS } = require('../core/port-scanner');
 const { checkUrl, checkSecurityHeaders, checkSSL, checkSensitivePaths } = require('../core/url-checker');
 const { checkPassword, checkPasswordSync, generateStrongPassword, generatePassphrase, COMMON_PASSWORDS_COUNT } = require('../core/password-checker');
 
+const { parseHost, parseUrl, parsePortOptions, isLoopbackHost, isLocalHostHeader } = require('./validation');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Local only by default. The API has no authentication.
+const HOST = process.env.HOST || '127.0.0.1';
+// Private and reserved addresses are blocked unless explicitly allowed
+const allowPrivate = process.env.ALLOW_PRIVATE_TARGETS === 'true';
+
+function sendError(res, label, error) {
+  if (error.status === 400) return res.status(400).json({ error: error.message });
+  if (error.code === 'EBLOCKEDTARGET') return res.status(403).json({ error: error.message });
+  console.error(`${label} error:`, error);
+  return res.status(500).json({ error: error.message });
+}
 
 // Middleware
+if (isLoopbackHost(HOST)) {
+  app.use((req, res, next) => {
+    if (isLocalHostHeader(req.headers.host)) return next();
+    return res.status(403).json({ error: 'Host header not allowed' });
+  });
+}
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-
-// CORS
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
-  next();
-});
 
 // ═══════════════════════════════════════════════════════════════
 // API ROUTES
@@ -42,38 +54,15 @@ app.get('/api/health', (req, res) => {
  */
 app.post('/api/port-scan', async (req, res) => {
   try {
-    const { host, ports, startPort, endPort, timeout = 2000, quick = false } = req.body;
-
-    if (!host) {
-      return res.status(400).json({ error: 'Host parameter is required' });
-    }
-
-    // Hostname validation
-    const hostRegex = /^[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
-    if (!hostRegex.test(host)) {
-      return res.status(400).json({ error: 'Invalid host format' });
-    }
-
+    const host = parseHost(req.body.host);
     const options = {
-      timeout: Math.min(parseInt(timeout), 10000), // Max 10 seconds
-      concurrency: 50 // Lower for web
+      ...parsePortOptions(req.body),
+      concurrency: 50, // Lower for web
+      allowPrivate
     };
 
-    if (ports) {
-      options.ports = Array.isArray(ports) ? ports : ports.split(',').map(Number);
-    }
-    if (startPort && endPort) {
-      options.startPort = Math.max(1, parseInt(startPort));
-      options.endPort = Math.min(65535, parseInt(endPort));
-      
-      // Max 1000 port limit
-      if (options.endPort - options.startPort > 1000) {
-        options.endPort = options.startPort + 1000;
-      }
-    }
-
     let results;
-    if (quick) {
+    if (req.body.quick) {
       results = await quickScan(host, options);
     } else {
       results = await scanPorts(host, options);
@@ -81,8 +70,7 @@ app.post('/api/port-scan', async (req, res) => {
 
     res.json(results);
   } catch (error) {
-    console.error('Port scan error:', error);
-    res.status(500).json({ error: error.message });
+    sendError(res, 'Port scan', error);
   }
 });
 
@@ -101,77 +89,42 @@ app.get('/api/port-scan/common-ports', (req, res) => {
  */
 app.post('/api/url-check', async (req, res) => {
   try {
-    let { url, checkHeaders = true, checkSsl = true, checkRedirects = true, checkPaths = false } = req.body;
-
-    if (!url) {
-      return res.status(400).json({ error: 'URL parameter is required' });
-    }
-
-    // Fix URL
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://' + url;
-    }
-
-    // URL validation
-    try {
-      new URL(url);
-    } catch {
-      return res.status(400).json({ error: 'Invalid URL format' });
-    }
+    const { checkHeaders = true, checkSsl = true, checkRedirects = true, checkPaths = false } = req.body;
+    const url = parseUrl(req.body.url);
 
     const results = await checkUrl(url, {
       checkHeaders,
       checkSsl,
       checkRedirectChain: checkRedirects,
-      checkPaths
+      checkPaths,
+      allowPrivate
     });
 
     res.json(results);
   } catch (error) {
-    console.error('URL check error:', error);
-    res.status(500).json({ error: error.message });
+    sendError(res, 'URL check', error);
   }
 });
 
 // Headers check only
 app.post('/api/url-check/headers', async (req, res) => {
   try {
-    let { url } = req.body;
-
-    if (!url) {
-      return res.status(400).json({ error: 'URL parameter is required' });
-    }
-
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://' + url;
-    }
-
-    const results = await checkSecurityHeaders(url);
+    const url = parseUrl(req.body.url);
+    const results = await checkSecurityHeaders(url, { allowPrivate });
     res.json(results);
   } catch (error) {
-    console.error('Header check error:', error);
-    res.status(500).json({ error: error.message });
+    sendError(res, 'Header check', error);
   }
 });
 
 // SSL check only
 app.post('/api/url-check/ssl', async (req, res) => {
   try {
-    let { url } = req.body;
-
-    if (!url) {
-      return res.status(400).json({ error: 'URL parameter is required' });
-    }
-
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://' + url;
-    }
-
-    const results = await checkSSL(url);
+    const url = parseUrl(req.body.url);
+    const results = await checkSSL(url, { allowPrivate });
     res.json(results);
   } catch (error) {
-    console.error('SSL check error:', error);
-    res.status(500).json({ error: error.message });
+    sendError(res, 'SSL check', error);
   }
 });
 
@@ -240,7 +193,7 @@ app.get('/api/password-check/stats', (req, res) => {
   res.json({
     commonPasswordsCount: COMMON_PASSWORDS_COUNT,
     features: [
-      'Local common password check (10,000+ passwords)',
+      `Local common password check (${COMMON_PASSWORDS_COUNT} passwords)`,
       'Have I Been Pwned API integration',
       'Advanced pattern detection',
       'Entropy calculation',
@@ -275,7 +228,10 @@ app.use((err, req, res, next) => {
 // START SERVER
 // ═══════════════════════════════════════════════════════════════
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
+  if (!isLoopbackHost(HOST)) {
+    console.warn(`WARNING: listening on ${HOST} without authentication. Put it behind an authenticating proxy.`);
+  }
   console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║  🔒 Security Scanner API                                  ║

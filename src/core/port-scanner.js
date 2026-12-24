@@ -1,4 +1,5 @@
 const net = require('net');
+const { resolvePublicAddress } = require('./target-guard');
 
 // Common ports and services
 const COMMON_PORTS = {
@@ -104,8 +105,12 @@ async function scanPorts(host, options = {}) {
     endPort = null,
     timeout = 2000,
     concurrency = 100,
+    allowPrivate = true,
     onProgress = null
   } = options;
+
+  // Resolve once, so every port is scanned on the address that was checked
+  const target = allowPrivate ? host : await resolvePublicAddress(host);
 
   // Determine port list
   let portList = ports;
@@ -133,7 +138,7 @@ async function scanPorts(host, options = {}) {
   for (let i = 0; i < portList.length; i += concurrency) {
     const chunk = portList.slice(i, i + concurrency);
     const chunkResults = await Promise.all(
-      chunk.map(port => scanPort(host, port, timeout))
+      chunk.map(port => scanPort(target, port, timeout))
     );
 
     chunkResults.forEach(result => {

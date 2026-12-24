@@ -235,7 +235,7 @@ program
   .action(async (password, options) => {
     if (!options.json) {
       console.log(banner);
-      console.log(chalk.gray(`   📊 ${COMMON_PASSWORDS_COUNT.toLocaleString()}+ common passwords database`));
+      console.log(chalk.gray(`   📊 ${COMMON_PASSWORDS_COUNT} common passwords in local list`));
       console.log(chalk.gray(`   🌐 Have I Been Pwned API integration\n`));
     }
 

@@ -22,7 +22,7 @@ Mini Security Scanner - A comprehensive cybersecurity toolkit featuring port sca
 - Overall security score calculation
 
 ### 🔑 Password Strength Checker
-- **10,000+ common passwords** database check
+- Local check against a list of about 600 common passwords
 - **Have I Been Pwned API** integration (checks if password appeared in data breaches)
 - Advanced pattern detection (keyboard patterns, sequences, dates, l33t speak)
 - Entropy calculation with unique character analysis
@@ -35,8 +35,8 @@ Mini Security Scanner - A comprehensive cybersecurity toolkit featuring port sca
 
 ```bash
 # Clone the repository
-git clone https://github.com/username/security-scanner.git
-cd security-scanner
+git clone https://github.com/badsoulstudio/Security-Scanner.git
+cd Security-Scanner
 
 # Install dependencies
 npm install
@@ -90,6 +90,14 @@ npm start
 # Open in browser
 # http://localhost:3000
 ```
+
+The server listens on `127.0.0.1` only, and the web API refuses private and reserved addresses. The CLI has no such restriction.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3000` | Port to listen on |
+| `HOST` | `127.0.0.1` | Address to listen on. The API has no authentication, so use another address only behind an authenticating proxy |
+| `ALLOW_PRIVATE_TARGETS` | `false` | Set to `true` to scan your own private network from the web interface |
 
 ### API
 
@@ -173,6 +181,7 @@ security-scanner/
 │   └── security-scanner.js    # CLI entry point
 ├── src/
 │   ├── core/                   # Core security modules
+│   │   ├── target-guard.js     # Blocks private and reserved targets
 │   │   ├── port-scanner.js     # TCP port scanning
 │   │   ├── url-checker.js      # URL security checking
 │   │   └── password-checker.js # Password strength analysis
@@ -180,8 +189,15 @@ security-scanner/
 │   │   └── index.js            # CLI interface
 │   └── web/
 │       ├── server.js           # Express API
+│       ├── validation.js       # Request validation
 │       └── public/
 │           └── index.html      # Web UI
+```
+
+## Tests
+
+```bash
+npm test
 ```
 
 ## Security Notice

@@ -1,6 +1,7 @@
 const axios = require('axios');
 const https = require('https');
 const { URL } = require('url');
+const { createAgents } = require('./target-guard');
 
 // Security headers to check
 const SECURITY_HEADERS = {
@@ -74,9 +75,21 @@ const SENSITIVE_PATHS = [
 ];
 
 /**
+ * Axios options shared by all requests. A proxy from the environment would
+ * connect on our behalf and skip the address check, so it is turned off
+ * when private targets are blocked.
+ */
+function requestOptions(allowPrivate) {
+  return {
+    ...createAgents(allowPrivate),
+    ...(allowPrivate ? {} : { proxy: false })
+  };
+}
+
+/**
  * Check HTTP Security Headers
  */
-async function checkSecurityHeaders(url) {
+async function checkSecurityHeaders(url, { allowPrivate = true } = {}) {
   const results = {
     present: [],
     missing: [],
@@ -88,7 +101,7 @@ async function checkSecurityHeaders(url) {
       timeout: 10000,
       maxRedirects: 5,
       validateStatus: () => true,
-      httpsAgent: new https.Agent({ rejectUnauthorized: false })
+      ...requestOptions(allowPrivate)
     });
 
     const headers = response.headers;
@@ -125,7 +138,7 @@ async function checkSecurityHeaders(url) {
 /**
  * SSL/TLS certificate check
  */
-async function checkSSL(url) {
+async function checkSSL(url, { allowPrivate = true } = {}) {
   const parsedUrl = new URL(url);
   
   if (parsedUrl.protocol !== 'https:') {
@@ -141,6 +154,7 @@ async function checkSSL(url) {
       host: parsedUrl.hostname,
       port: parsedUrl.port || 443,
       method: 'GET',
+      agent: createAgents(allowPrivate).httpsAgent,
       rejectUnauthorized: false
     };
 
@@ -201,7 +215,7 @@ async function checkSSL(url) {
 /**
  * Redirect chain analysis
  */
-async function checkRedirects(url) {
+async function checkRedirects(url, { allowPrivate = true } = {}) {
   const chain = [];
   let currentUrl = url;
   let redirectCount = 0;
@@ -213,7 +227,7 @@ async function checkRedirects(url) {
         timeout: 10000,
         maxRedirects: 0,
         validateStatus: (status) => status >= 200 && status < 400,
-        httpsAgent: new https.Agent({ rejectUnauthorized: false })
+        ...requestOptions(allowPrivate)
       });
 
       chain.push({
@@ -287,7 +301,7 @@ async function checkRedirects(url) {
 /**
  * Sensitive path/file check
  */
-async function checkSensitivePaths(baseUrl) {
+async function checkSensitivePaths(baseUrl, { allowPrivate = true } = {}) {
   const results = {
     found: [],
     checked: 0
@@ -303,7 +317,7 @@ async function checkSensitivePaths(baseUrl) {
         timeout: 5000,
         maxRedirects: 0,
         validateStatus: () => true,
-        httpsAgent: new https.Agent({ rejectUnauthorized: false })
+        ...requestOptions(allowPrivate)
       });
 
       results.checked++;
@@ -335,6 +349,7 @@ async function checkUrl(url, options = {}) {
     checkSsl = true,
     checkRedirectChain = true,
     checkPaths = false,
+    allowPrivate = true,
     onProgress = null
   } = options;
 
@@ -360,7 +375,7 @@ async function checkUrl(url, options = {}) {
   try {
     // Security Headers
     if (checkHeaders) {
-      results.headers = await checkSecurityHeaders(url);
+      results.headers = await checkSecurityHeaders(url, { allowPrivate });
       completedChecks++;
       if (onProgress) onProgress(completedChecks, totalChecks, 'Headers check completed');
       
@@ -375,7 +390,7 @@ async function checkUrl(url, options = {}) {
 
     // SSL Check
     if (checkSsl) {
-      results.ssl = await checkSSL(url);
+      results.ssl = await checkSSL(url, { allowPrivate });
       completedChecks++;
       if (onProgress) onProgress(completedChecks, totalChecks, 'SSL check completed');
 
@@ -396,7 +411,7 @@ async function checkUrl(url, options = {}) {
 
     // Redirect Check
     if (checkRedirectChain) {
-      results.redirects = await checkRedirects(url);
+      results.redirects = await checkRedirects(url, { allowPrivate });
       completedChecks++;
       if (onProgress) onProgress(completedChecks, totalChecks, 'Redirect check completed');
       
@@ -405,7 +420,7 @@ async function checkUrl(url, options = {}) {
 
     // Sensitive Paths
     if (checkPaths) {
-      results.sensitivePaths = await checkSensitivePaths(url);
+      results.sensitivePaths = await checkSensitivePaths(url, { allowPrivate });
       completedChecks++;
       if (onProgress) onProgress(completedChecks, totalChecks, 'Sensitive path check completed');
 

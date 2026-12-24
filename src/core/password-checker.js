@@ -2,7 +2,7 @@ const zxcvbn = require('zxcvbn');
 const https = require('https');
 const crypto = require('crypto');
 
-// Top 10,000 common passwords (compiled from rockyou.txt and other breaches)
+// Common passwords, checked locally. The Have I Been Pwned check covers far more.
 const COMMON_PASSWORDS = [
   // Top 100 - Most common
   '123456', 'password', '123456789', '12345678', '12345', '1234567', '1234567890',
@@ -651,7 +651,7 @@ async function checkPassword(password, options = {}) {
     // Security issues
     issues: {
       isCommon: analysis.isCommon,
-      commonPasswordList: isCommon ? 'Top 10,000' : null,
+      commonPasswordList: isCommon ? 'local' : null,
       hibpFound: hibpResult.found,
       hibpCount: hibpResult.count,
       hibpError: hibpResult.error || null,
@@ -730,7 +730,7 @@ function checkPasswordSync(password) {
     crackTime,
     issues: {
       isCommon: analysis.isCommon,
-      commonPasswordList: isCommon ? 'Top 10,000' : null,
+      commonPasswordList: isCommon ? 'local' : null,
       hibpFound: false,
       hibpCount: 0,
       patterns: analysis.patterns,
@@ -833,5 +833,5 @@ module.exports = {
   analyzePatterns,
   estimateCrackTime,
   COMMON_PASSWORD_SET,
-  COMMON_PASSWORDS_COUNT: COMMON_PASSWORDS.length
+  COMMON_PASSWORDS_COUNT: COMMON_PASSWORD_SET.size
 };

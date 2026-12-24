@@ -380,6 +380,11 @@
     // Initialize first tab
     switchTab('port');
 
+    // Scan results contain text chosen by the scanned site (e.g. certificate names)
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    }
+
     // Loading state
     function setLoading(buttonId, loading) {
       const btn = document.getElementById(buttonId);
@@ -444,7 +449,7 @@
             <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <p>Error: ${error.message}</p>
+            <p>Error: ${escapeHtml(error.message)}</p>
           </div>
         `;
       } finally {
@@ -554,7 +559,7 @@
             <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <p>Error: ${error.message}</p>
+            <p>Error: ${escapeHtml(error.message)}</p>
           </div>
         `;
       } finally {
@@ -628,12 +633,12 @@
               SSL/TLS Certificate
             </h3>
             <div class="flex items-center gap-2 text-sm ${sslOk ? 'text-green-400' : 'text-red-400'}">
-              ${sslOk ? '✓ Valid' : '✗ ' + data.ssl.error}
+              ${sslOk ? '✓ Valid' : '✗ ' + escapeHtml(data.ssl.error)}
             </div>
             ${data.ssl.certificate ? `
               <div class="mt-2 text-xs text-gray-400 space-y-1">
-                <p>Subject: ${data.ssl.certificate.subject}</p>
-                <p>Issuer: ${data.ssl.certificate.issuer}</p>
+                <p>Subject: ${escapeHtml(data.ssl.certificate.subject)}</p>
+                <p>Issuer: ${escapeHtml(data.ssl.certificate.issuer)}</p>
                 <p>Expires: ${data.ssl.certificate.validTo?.split('T')[0]} (${data.ssl.certificate.daysUntilExpiry} days)</p>
               </div>
             ` : ''}
@@ -649,7 +654,7 @@
             <div class="space-y-2">
         `;
         data.issues.forEach(issue => {
-          html += `<p class="text-sm text-gray-300">• ${issue.message}</p>`;
+          html += `<p class="text-sm text-gray-300">• ${escapeHtml(issue.message)}</p>`;
         });
         html += `</div></div>`;
       }
@@ -685,7 +690,7 @@
       } catch (error) {
         document.getElementById('password-results').innerHTML = `
           <div class="text-center py-12 text-red-400">
-            <p>Error: ${error.message}</p>
+            <p>Error: ${escapeHtml(error.message)}</p>
           </div>
         `;
       } finally {
@@ -738,7 +743,7 @@
         
         ${data.meta ? `
         <div class="text-xs text-gray-500 mb-4 text-center">
-          ${data.meta.commonPasswordsChecked?.toLocaleString() || '10,000'}+ password database checked
+          ${data.meta.commonPasswordsChecked} common passwords checked
           ${data.meta.hibpChecked ? ' | HIBP API active' : ''}
         </div>
         ` : ''}
@@ -782,7 +787,7 @@
               </svg>
               Critical Warning!
             </div>
-            <p class="text-sm text-gray-300 mt-2">This password is in the ${data.issues.commonPasswordList || '10,000+'} common passwords list!</p>
+            <p class="text-sm text-gray-300 mt-2">This password is in the common passwords list!</p>
           </div>
         `;
       }
