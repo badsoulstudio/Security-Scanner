@@ -205,6 +205,9 @@ program
           console.log(chalk.red(`   • ${p.path}`));
         });
       }
+      if (results.sensitivePaths && results.sensitivePaths.securityTxt) {
+        console.log(chalk.green('\n✓ security.txt found'));
+      }
 
       // Issues
       if (results.issues.length > 0) {

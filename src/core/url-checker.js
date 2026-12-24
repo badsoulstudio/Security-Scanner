@@ -70,9 +70,11 @@ const SENSITIVE_PATHS = [
   '/database.sql',
   '/.DS_Store',
   '/admin/',
-  '/phpmyadmin/',
-  '/.well-known/security.txt'
+  '/phpmyadmin/'
 ];
+
+// Public contact file for security reports (RFC 9116). Good to have, not a leak.
+const SECURITY_TXT_PATH = '/.well-known/security.txt';
 
 /**
  * Axios options shared by all requests. A proxy from the environment would
@@ -304,13 +306,14 @@ async function checkRedirects(url, { allowPrivate = true } = {}) {
 async function checkSensitivePaths(baseUrl, { allowPrivate = true } = {}) {
   const results = {
     found: [],
-    checked: 0
+    checked: 0,
+    securityTxt: false
   };
 
   const parsedUrl = new URL(baseUrl);
   const baseOrigin = parsedUrl.origin;
 
-  const checks = SENSITIVE_PATHS.map(async (path) => {
+  const checks = [...SENSITIVE_PATHS, SECURITY_TXT_PATH].map(async (path) => {
     const fullUrl = baseOrigin + path;
     try {
       const response = await axios.get(fullUrl, {
@@ -322,7 +325,9 @@ async function checkSensitivePaths(baseUrl, { allowPrivate = true } = {}) {
 
       results.checked++;
 
-      if (response.status === 200) {
+      if (response.status === 200 && path === SECURITY_TXT_PATH) {
+        results.securityTxt = true;
+      } else if (response.status === 200) {
         results.found.push({
           path,
           url: fullUrl,
